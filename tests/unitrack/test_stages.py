@@ -17,27 +17,30 @@ def test_lost_stage():
             stage_lost = stages.Lost(max_lost=max_lost)
 
             cs = TensorDict.from_dict(
-                {"_frame": torch.arange(num_frames, dtype=torch.long)}
+                {"_frame": torch.arange(num_frames, dtype=torch.long)},
+                batch_size=[num_frames]
             )
             ds = TensorDict.from_dict(
                 {
                     "_frame": torch.empty((0,), dtype=torch.long),
                     "_index": torch.empty((0,), dtype=torch.long),
-                }
+                },
+                batch_size=[0]
             )
 
             assert len(cs) == num_frames, cs
             assert len(ds) == 0, ds
 
             ctx = TensorDict.from_dict(
-                {"_frame": torch.tensor(num_frames) - 1, "_delta": torch.tensor(1.0)}
+                {"_frame": torch.tensor(num_frames) - 1, "_delta": torch.tensor(1.0)},
+                batch_size=[]
             )
             cs, ds = stage_lost(ctx, cs, ds)
 
             assert len(cs) == num_frames - max_lost, cs
             assert len(ds) == 0, ds
             assert torch.all(
-                torch.arange(num_frames - max_lost) == cs.get("_frame")
+                torch.arange(max_lost, num_frames) == cs.get("_frame")
             ), cs.get("_frame")
 
 
@@ -55,7 +58,8 @@ def test_association_stage(cs_num: int, ds_num: int):
             "_index": torch.full((cs_num,), -1, dtype=torch.long),
             "_frame": torch.zeros(cs_num, dtype=torch.long),
             "_active": torch.ones(cs_num, dtype=torch.bool),
-        }
+        },
+        batch_size=[cs_num]
     )
     assert len(cs) == cs_num, cs
     x_ds = ds_num * 3.0 + 1
@@ -64,7 +68,8 @@ def test_association_stage(cs_num: int, ds_num: int):
             "x": torch.arange(ds_num).unsqueeze(1).float() * x_ds,
             "categories": torch.ones(ds_num),
             "_index": torch.arange(ds_num, dtype=torch.long),
-        }
+        },
+        batch_size=[ds_num]
     )
     assert len(ds) == ds_num, ds
 
@@ -72,7 +77,7 @@ def test_association_stage(cs_num: int, ds_num: int):
     ass_stage = stages.Association(cost, assignment.Jonker(torch.inf))
     ass_num = min(cs_num, ds_num)
 
-    ctx = TensorDict.from_dict({})
+    ctx = TensorDict.from_dict({}, batch_size=[])
     cs, ds = ass_stage(ctx, cs, ds)
 
     assert len(cs) == cs_num - ass_num

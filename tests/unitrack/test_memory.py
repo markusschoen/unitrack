@@ -29,9 +29,10 @@ def memory() -> ut.TrackletMemory:
         states={
             KEY_STATE_FLOAT: ut.states.Value(torch.float32),
             KEY_STATE_BOOL: ut.states.Value(torch.bool),
-            KEY_STATE_INT: ut.states.Value(torch.int),
+            KEY_STATE_INT: ut.states.Value(torch.int32),
         },
         auto_reset=False,
+        max_lost=3,  # Allow skipping up to 3 frames
     )
 
     assert len(mem) == 0, "Memory should be empty at initialization."
@@ -141,7 +142,7 @@ def test_memory_write(memory: ut.TrackletMemory) -> None:
         {
             KEY_STATE_FLOAT: torch.tensor([4.0, 5.0, 6.0]),
             KEY_STATE_BOOL: torch.tensor([False, True, False]),
-            KEY_STATE_INT: torch.tensor([4, 5, 6]),
+            KEY_STATE_INT: torch.tensor([4, 5, 6], dtype=torch.int32),
             ut.consts.KEY_INDEX: torch.tensor([0, 2, 1], dtype=torch.long),
         },
         batch_size=[3],
@@ -175,20 +176,27 @@ def test_memory_write(memory: ut.TrackletMemory) -> None:
         {
             KEY_STATE_FLOAT: torch.tensor([1e-6, 1e-9]),
             KEY_STATE_BOOL: torch.tensor([False, True]),
-            KEY_STATE_INT: torch.tensor([40, 50]),
-            ut.consts.KEY_INDEX: torch.tensor([2, 1], dtype=torch.long),
+            KEY_STATE_INT: torch.tensor([40, 50], dtype=torch.int32),
+            ut.consts.KEY_INDEX: torch.tensor([1, 2], dtype=torch.long),
         },
         batch_size=[2],
     )
     cur_tracklets += 2
 
-    obs[ut.consts.KEY_INDEX][1] = 0  # Assign tracklet [1] to detection [0]
-    obs[ut.consts.KEY_ACTIVE][2] = False  # Deactivate tracklet [2]
+    # Assign tracklet [1] to detection [0] - need to use set_() for _SubTensorDict
+    new_index = obs[ut.consts.KEY_INDEX].clone()
+    new_index[1] = 0
+    obs.set_(ut.consts.KEY_INDEX, new_index)
+    
+    # Deactivate tracklet [2]
+    new_active = obs[ut.consts.KEY_ACTIVE].clone()
+    new_active[2] = False
+    obs.set_(ut.consts.KEY_ACTIVE, new_active)
 
     ass = memory.write(ctx, obs, new)
     cur_writes += 1
 
-    assert ass.tolist() == [2, 5, 4], "States[1].id = 2, Obs[1].id = 5"
+    assert ass.tolist() == [2, 4, 5], "States[1].id = 2, New[0].id = 4, New[1].id = 5"
     assert memory.frame == cur_frame
     assert memory.tracklet_count == cur_tracklets
     assert len(memory) == cur_writes
@@ -226,7 +234,7 @@ def test_memory_write(memory: ut.TrackletMemory) -> None:
         {
             KEY_STATE_FLOAT: torch.tensor([1e16]),
             KEY_STATE_BOOL: torch.tensor([False]),
-            KEY_STATE_INT: torch.tensor([1_000_000]),
+            KEY_STATE_INT: torch.tensor([1_000_000], dtype=torch.int32),
             ut.consts.KEY_INDEX: torch.tensor([1], dtype=torch.long),
         },
         batch_size=[1],

@@ -52,14 +52,14 @@ def test_tracker():
 
     mem = TrackletMemory(
         states={
-            KEY_POSITION: states.Value(dtype),
+            KEY_POSITION: states.Value(dtype, shape=(1,)),
             KEY_CATEGORY: states.Value(dtype=torch.long),
         }
     )
 
-    for frame, det in enumerate(frames):
-        det = TensorDict.from_dict(det, device=device)
-        det_amt = det.batch_size[0]
+    for frame, det_dict in enumerate(frames):
+        det_amt = 1 + frame * 2
+        det = TensorDict.from_dict(det_dict, batch_size=[det_amt], device=device)
 
         ctx, obs = mem.read(frame)
         obs, new = trk(ctx, obs, det, det_amt)

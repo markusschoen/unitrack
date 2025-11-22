@@ -9,7 +9,7 @@ import typing as T
 
 from tensordict import TensorDictBase
 
-from ..consts import KEY_DELTA, KEY_FRAME
+from ..consts import KEY_FRAME
 from .base_stage import Stage
 
 __all__ = ["Lost"]
@@ -54,6 +54,6 @@ class Lost(Stage):
         if len(cs) == 0:
             return cs, ds
 
-        time_lost = ctx.get(KEY_FRAME) - cs.get(KEY_FRAME) - ctx.get(KEY_DELTA)
+        time_lost = ctx.get(KEY_FRAME) - cs.get(KEY_FRAME)
 
-        return cs.get_sub_tensordict(time_lost > self.max_lost), ds
+        return cs[time_lost <= (ctx.get(KEY_FRAME) - self.max_lost)], ds

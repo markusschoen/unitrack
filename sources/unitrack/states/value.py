@@ -5,9 +5,12 @@ Implements memory that stores a Tensor value.
 import typing as T
 
 import torch
-from unipercept.types import DType, Size, Tensor
 
 from .base_state import DEFAULT_STATE_SLOTS, State
+
+DType: T.TypeAlias = torch.dtype
+Size: T.TypeAlias = torch.Size
+Tensor: T.TypeAlias = torch.Tensor
 
 DTypeSpec: T.TypeAlias = DType | str
 

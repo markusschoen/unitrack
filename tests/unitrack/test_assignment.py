@@ -2,7 +2,6 @@ r"""
 Tests for ``unitrack.assignment``.
 """
 
-
 from __future__ import annotations
 
 import time
@@ -82,7 +81,7 @@ def generate_cost(size: float) -> tuple[torch.Tensor, torch.Tensor]:
 
 
 @pytest.mark.parametrize(
-    ["cost_matrix", "solution"],
+    ("cost_matrix", "solution"),
     [
         (
             torch.arange(9, dtype=torch.float).reshape(3, 3),

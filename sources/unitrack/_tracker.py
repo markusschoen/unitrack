@@ -23,7 +23,7 @@ class SelectField(TensorDictModule):
         in_keys = []
         in_keys.extend(keys)
         in_keys.extend(keys_mapping.keys())
-        
+
         out_keys = []
         out_keys.extend(keys)
         out_keys.extend(keys_mapping.values())
@@ -31,13 +31,14 @@ class SelectField(TensorDictModule):
         super().__init__(lambda *args: args, in_keys=in_keys, out_keys=out_keys)
 
 
-
 class MultiStageTracker(nn.Module):
     """
     Multi-stage tracker that applies a cascade of stages to a set of detections.
     """
 
-    def __init__(self, fields: T.Sequence[TensorDictModuleBase], stages: T.Sequence[Stage]):
+    def __init__(
+        self, fields: T.Sequence[TensorDictModuleBase], stages: T.Sequence[Stage]
+    ):
         super().__init__()
 
         assert len(stages) > 0
@@ -78,7 +79,8 @@ class MultiStageTracker(nn.Module):
         """
 
         if inp.device is None:
-            raise ValueError("Missing `device` attribute on inputs")
+            msg = "Missing `device` attribute on inputs"
+            raise ValueError(msg)
 
         # Create a dict of new tracklet candidates by passing the input state to
         # each field

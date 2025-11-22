@@ -15,10 +15,14 @@ from unitrack import costs
 @given(cs_num=st.integers(0, 4), ds_num=st.integers(0, 4))
 def test_gate_cost(cs_num, ds_num):
     KEY_GATED_FIELD = "gated_field"
-    cs = TensorDict.from_dict({KEY_GATED_FIELD: torch.arange(cs_num)}, batch_size=[cs_num])
+    cs = TensorDict.from_dict(
+        {KEY_GATED_FIELD: torch.arange(cs_num)}, batch_size=[cs_num]
+    )
     assert len(cs) == cs_num, cs
 
-    ds = TensorDict.from_dict({KEY_GATED_FIELD: torch.arange(ds_num)}, batch_size=[ds_num])
+    ds = TensorDict.from_dict(
+        {KEY_GATED_FIELD: torch.arange(ds_num)}, batch_size=[ds_num]
+    )
     assert len(ds) == ds_num, ds
 
     gate = costs.GateCost(KEY_GATED_FIELD)
@@ -43,13 +47,13 @@ def test_cdist_cost(cs_num: int, ds_num: int):
     x_cs = cs_num * 2.0
     cs = TensorDict.from_dict(
         {KEY_VALUE: torch.arange(cs_num).unsqueeze(1).float() * x_cs},
-        batch_size=[cs_num]
+        batch_size=[cs_num],
     )
     assert len(cs) == cs_num, cs
     x_ds = ds_num * 3.0
     ds = TensorDict.from_dict(
         {KEY_VALUE: torch.arange(ds_num).unsqueeze(1).float() * x_ds},
-        batch_size=[ds_num]
+        batch_size=[ds_num],
     )
     assert len(ds) == ds_num, ds
 

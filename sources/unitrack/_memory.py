@@ -166,8 +166,8 @@ class TrackletMemory(nn.Module):
             key `KEY_INDEX` in the `obs` and `new` arguments.
         """
 
-        assert KEY_INDEX in obs.keys(), f"Key {KEY_INDEX} not found in obs keys."
-        assert KEY_INDEX in new.keys(), f"Key {KEY_INDEX} not found in new keys."
+        assert KEY_INDEX in obs, f"Key {KEY_INDEX} not found in obs keys."
+        assert KEY_INDEX in new, f"Key {KEY_INDEX} not found in new keys."
 
         # Evolve the memory states
         frame = int(ctx.get(KEY_FRAME).item())
@@ -191,12 +191,10 @@ class TrackletMemory(nn.Module):
         idx_new = new.get(KEY_INDEX)
         idx_new_amt = idx_new.numel()
         if idx_new_amt > 0 and idx_new.min() < 0:
-            msg = "New detections contain negative indices!" f"Got: {idx_new.tolist()}"
+            msg = f"New detections contain negative indices!Got: {idx_new.tolist()}"
             raise ValueError(msg)
         if idx_new.unique().numel() != idx_new.numel():
-            msg = (
-                "Indices of new detections are not unique! " f"Got: {idx_new.tolist()}"
-            )
+            msg = f"Indices of new detections are not unique! Got: {idx_new.tolist()}"
             raise ValueError(msg)
 
         if check_debug_enabled():
@@ -218,8 +216,7 @@ class TrackletMemory(nn.Module):
             raise ValueError(msg)
         if idx_all_amt > 0 and idx_all.min() != 0:
             msg = (
-                "Indices must start at 0! Got: "
-                f"{idx_all.min()} for {idx_all.tolist()}"
+                f"Indices must start at 0! Got: {idx_all.min()} for {idx_all.tolist()}"
             )
             raise ValueError(msg)
         if idx_all_amt > 0 and idx_all.max() != idx_all_amt - 1:

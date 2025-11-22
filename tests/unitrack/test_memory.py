@@ -1,6 +1,7 @@
 r"""
 Tests for ``unitrack.memory``.
 """
+
 from __future__ import annotations
 
 import typing as T
@@ -187,7 +188,7 @@ def test_memory_write(memory: ut.TrackletMemory) -> None:
     new_index = obs[ut.consts.KEY_INDEX].clone()
     new_index[1] = 0
     obs.set_(ut.consts.KEY_INDEX, new_index)
-    
+
     # Deactivate tracklet [2]
     new_active = obs[ut.consts.KEY_ACTIVE].clone()
     new_active[2] = False

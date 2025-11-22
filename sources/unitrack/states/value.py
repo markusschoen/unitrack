@@ -8,18 +8,19 @@ import torch
 
 from .base_state import DEFAULT_STATE_SLOTS, State
 
-DType: T.TypeAlias = torch.dtype
-Size: T.TypeAlias = torch.Size
-Tensor: T.TypeAlias = torch.Tensor
+type DType = torch.dtype
+type Size = torch.Size
+type Tensor = torch.Tensor
 
-DTypeSpec: T.TypeAlias = DType | str
+type DTypeSpec = DType | str
 
 
 def _cast_dtype(dtype: DTypeSpec) -> torch.dtype:
     if isinstance(dtype, str):
         dtype = getattr(torch, dtype)
     if not isinstance(dtype, torch.dtype):
-        raise ValueError(f"No a valid data type: {dtype}!")
+        msg = f"No a valid data type: {dtype}!"
+        raise ValueError(msg)
     return dtype
 
 
@@ -71,7 +72,9 @@ class Value(State):
 
     @T.override
     def __repr__(self) -> str:
-        return f"{self.__class__.__name__}({self.memory.dtype}, shape={self.memory.shape})"
+        return (
+            f"{self.__class__.__name__}({self.memory.dtype}, shape={self.memory.shape})"
+        )
 
     @T.override
     def read(self, index: Tensor) -> dict[str, Tensor]:

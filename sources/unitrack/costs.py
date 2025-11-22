@@ -66,10 +66,7 @@ class FieldCost(Cost):
         super().__init__(required_fields=[field])
 
         self.field = field
-        if select is None:
-            select = []
-        else:
-            select = list(select)
+        select = [] if select is None else list(select)
         self.select = select
 
     def get_field(

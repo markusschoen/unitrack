@@ -21,7 +21,10 @@ class GateModule(nn.Module):
     @abc.abstractmethod
     @TX.override
     def forward(
-        self, ctx: TensorDictBase, cs: TensorDictBase, ds: TensorDictBase  # noqa: U100
+        self,
+        ctx: TensorDictBase,
+        cs: TensorDictBase,
+        ds: TensorDictBase,  # noqa: U100
     ) -> tuple[torch.Tensor, torch.Tensor]:
         raise NotImplementedError()
 

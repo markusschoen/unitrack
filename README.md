@@ -183,3 +183,100 @@ for frame, detections in enumerate(frames):
 # Frame 4-9: [1, 2, 3]      - All three objects tracked consistently
 ```
 
+### Multi-Stage Tracking with Features and Category Gating
+
+This example demonstrates a more sophisticated multi-stage tracker that uses feature vectors, categories, and positions. The tracker performs two-stage matching:
+1. First stage: Category-gated cosine distance on feature vectors
+2. Second stage: Euclidean distance on positions (for objects that didn't match in stage 1)
+
+```python3
+import torch
+from tensordict import TensorDict
+from tensordict.nn import TensorDictModule
+from torch import nn
+import unitrack
+
+# Create a multi-stage tracker with feature-based and position-based association
+feature_dim = 128
+
+tracker = unitrack.MultiStageTracker(
+    fields=[
+        TensorDictModule(nn.Identity(), in_keys=["features"], out_keys=["features"]),
+        TensorDictModule(nn.Identity(), in_keys=["category"], out_keys=["category"]),
+        TensorDictModule(nn.Identity(), in_keys=["position"], out_keys=["position"]),
+    ],
+    stages=[
+        # Stage 1: Category-gated cosine distance on features
+        # Only objects with the same category are compared using features
+        unitrack.stages.Association(
+            cost=unitrack.costs.Reduce(
+                costs=[
+                    unitrack.costs.GateCost("category"),  # Gate by category
+                    unitrack.costs.Cosine("features"),     # Cosine distance on features
+                ],
+                method="sum",
+            ),
+            assignment=unitrack.assignment.Jonker(threshold=40.0),
+        ),
+        # Stage 2: Euclidean distance on positions
+        # Objects that didn't match in stage 1 try position-based matching
+        unitrack.stages.Association(
+            cost=unitrack.costs.CDist("position", p_norm=2.0),
+            assignment=unitrack.assignment.Jonker(threshold=10.0),
+        ),
+    ],
+)
+
+# Create memory to store tracklet features, categories, and positions
+memory = unitrack.TrackletMemory(
+    states={
+        "features": unitrack.states.Value(torch.float32, shape=(feature_dim,)),
+        "category": unitrack.states.Value(torch.long),
+        "position": unitrack.states.Value(torch.float32, shape=(2,)),
+    },
+    max_lost=2,
+)
+
+# Generate example data: 3 frames with moving objects and feature vectors
+frames = []
+for frame in range(3):
+    num_objects = 2 if frame < 2 else 3
+    
+    # Generate random but consistent feature vectors per object
+    features = torch.randn(num_objects, feature_dim)
+    features = features / features.norm(dim=1, keepdim=True)  # Normalize
+    
+    # Categories and positions
+    if frame < 2:
+        categories = torch.tensor([0, 1], dtype=torch.long)
+        positions = torch.tensor([[10.0 + frame * 2, 20.0], 
+                                  [50.0, 20.0 + frame * 2]], dtype=torch.float32)
+    else:
+        categories = torch.tensor([0, 1, 0], dtype=torch.long)
+        positions = torch.tensor([[10.0 + frame * 2, 20.0], 
+                                  [50.0, 20.0 + frame * 2],
+                                  [30.0, 40.0]], dtype=torch.float32)
+    
+    frames.append({
+        "features": features,
+        "category": categories,
+        "position": positions,
+    })
+
+# Track through frames
+for frame_idx, detections in enumerate(frames):
+    num_detections = len(detections["position"])
+    det = TensorDict.from_dict(detections, batch_size=[num_detections], device="cpu")
+    
+    ctx, obs = memory.read(frame_idx)
+    obs, new = tracker(ctx, obs, det, num_detections)
+    ids = memory.write(ctx, obs, new)
+    
+    print(f"Frame {frame_idx}: IDs = {ids.tolist()}, Categories = {detections['category'].tolist()}")
+
+# Expected output:
+# Frame 0: IDs = [1, 2], Categories = [0, 1]
+# Frame 1: IDs = [1, 2], Categories = [0, 1]
+# Frame 2: IDs = [1, 2, 3], Categories = [0, 1, 0]
+# Note: Objects 1 and 3 share category 0, but get different IDs because they appear at different times
+```

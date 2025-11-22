@@ -54,7 +54,8 @@ class MultiStageTracker(nn.Module):
         num: int,
     ) -> tuple[TensorDictBase, TensorDictBase]:
         """
-        Perform tracking, returns a tuple of updated observations and the field-values of new tracklets.
+        Perform tracking, returns a tuple of updated observations and the
+        field-values of new tracklets.
 
 
         Parameters
@@ -111,7 +112,9 @@ class MultiStageTracker(nn.Module):
 
         if check_debug_enabled():
             print(
-                f"TRACKER COMPLETE: remaining {obs_unmatched_mask.int().sum().item()}/{len(obs)} unmatched observations"
+                f"TRACKER COMPLETE: remaining "
+                f"{obs_unmatched_mask.int().sum().item()}/{len(obs)} "
+                f"unmatched observations"
             )
         obs[KEY_ACTIVE] = torch.where(obs_unmatched_mask, False, True)
         # obs.set_at_(KEY_ACTIVE, False, obs_unmatched_mask)

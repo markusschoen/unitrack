@@ -97,7 +97,8 @@ def auction_assignment(
         # Update cost matrix with the high bids
         cost[:, have_bidder] += high_bids
 
-        # Temporarily unassign rows that were previously assigned to the current winning columns
+        # Temporarily unassign rows that were previously assigned to the
+        # current winning columns
         ass[
             (ass.view(-1, 1) == have_bidder.view(1, -1)).sum(dim=1).nonzero().squeeze()
         ] = -1

@@ -1,6 +1,6 @@
 """
-This package implements the cost functions that are used to compute the assignment costs between tracklets and
-detections.
+This package implements the cost functions that are used to compute the
+assignment costs between tracklets and detections.
 """
 
 from __future__ import annotations
@@ -305,7 +305,7 @@ class Reduce(Cost):
     """
 
     weights: T.Final[list[float]]
-    method: T.Final[method]
+    method: T.Final[Reduction]
 
     def __init__(
         self,
@@ -341,7 +341,7 @@ class Reduce(Cost):
                 return res.prod(dim=0)
             case _:
                 pass
-        msg = f"Reduction method '{method}' not implemented!"
+        msg = f"Reduction method '{self.method}' not implemented!"
         raise NotImplementedError(msg)
 
 

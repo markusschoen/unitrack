@@ -18,7 +18,7 @@ class MinScoreGate(nn.Module):
 
     def __init__(
         self,
-        key_class: str,
+        key_class: str,  # noqa: ARG002
         key_score: str,
         min_score: float = 0.0,
     ):
@@ -36,7 +36,7 @@ class MinScoreGate(nn.Module):
         return cs_mask, ds_mask
 
 
-def build_overlap_tracker(
+def build_overlap_tracker(  # noqa: PLR0913
     *,
     key_score: str = "score",
     key_class: str = "class",

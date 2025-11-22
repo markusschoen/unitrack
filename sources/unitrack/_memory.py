@@ -1,7 +1,12 @@
 r"""
-This module defines the `TrackletMemory` class, which is a container module for tracking predictions/paths, commonly referred to as "tracklets" in the literature.
+This module defines the `TrackletMemory` class, which is a container
+module for tracking predictions/paths, commonly referred to as "tracklets"
+in the literature.
 
-A tracklet represents a generic collection of states, such as objects in a scene. The states of the tracklets are implemented in subclasses of the `Field` class, which can be used to compute a distance matrix between tracklets at different frames.
+A tracklet represents a generic collection of states, such as objects in a
+scene. The states of the tracklets are implemented in subclasses of the
+`Field` class, which can be used to compute a distance matrix between
+tracklets at different frames.
 """
 
 import typing as T
@@ -56,7 +61,7 @@ class TrackletMemory(nn.Module):
     max_lost: T.Final[int]
     auto_reset: T.Final[bool]
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         states: T.Mapping[str, State],
         max_id: int = 2**15,
@@ -73,7 +78,9 @@ class TrackletMemory(nn.Module):
         self.fps = float(fps)
         self.max_id = int(max_id)
         self.max_lost = int(max_lost)
-        self.auto_reset = auto_reset  # reset the memory when the current frame is larger than the stored frame
+        # reset the memory when the current frame is larger than the
+        # stored frame
+        self.auto_reset = auto_reset
 
         self.states = nn.ModuleDict()
         self.states[KEY_FRAME] = ValueState(torch.int32, slots=slots)
@@ -199,10 +206,12 @@ class TrackletMemory(nn.Module):
 
         if check_debug_enabled():
             print(
-                f"Memory write at frame {frame} with {idx_obs_amt} observations and {idx_new_amt} new detections."
+                f"Memory write at frame {frame} with {idx_obs_amt} "
+                f"observations and {idx_new_amt} new detections."
             )
             print(
-                f"Current IDs: {obs_ids[obs_mask].tolist()} -> detections {idx_obs_valid.tolist()}"
+                f"Current IDs: {obs_ids[obs_mask].tolist()} -> "
+                f"detections {idx_obs_valid.tolist()}"
             )
             print(f"Extend IDs: {new_ids.tolist()} -> detections {idx_new.tolist()}")
 
@@ -345,12 +354,16 @@ class TrackletMemory(nn.Module):
 
         if self.frame >= frame:
             if self.auto_reset:
-                # Reset because the current frame is larger than the stored frame.
+                # Reset because the current frame is larger than the stored
+                # frame.
                 if check_debug_enabled():
                     print(f"Auto-resetting memory ({self.frame=} >= {frame=})!")
                 self.reset()
             else:
-                msg = f"Frame index {frame} is less than or equal to saved frame {self.frame=}!"
+                msg = (
+                    f"Frame index {frame} is less than or equal to "
+                    f"saved frame {self.frame=}!"
+                )
                 raise IndexError(msg)
 
         if check_debug_enabled():
@@ -405,7 +418,7 @@ class TrackletMemory(nn.Module):
         self.index_mask.fill_(False)
 
         for state in self.states.values():
-            state.reset(self.index_range)  # type: ignore
+            state.reset(self.index_range)  # type: ignore[arg-type]
 
     @T.override
     def forward(

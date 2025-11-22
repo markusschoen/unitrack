@@ -42,12 +42,18 @@ class State(torch.nn.Module):
         """
         if memory.dtype != self.dtype:
             if raises:
-                msg = f"Memory data type {memory.dtype} is incompatible with state data type {self.dtype}"
+                msg = (
+                    f"Memory data type {memory.dtype} is incompatible with "
+                    f"state data type {self.dtype}"
+                )
                 raise ValueError(msg)
             return False
         if memory.shape[1:] != self.shape:
             if raises:
-                msg = f"Memory shape {memory.shape[1:]} is incompatible with state shape {self.shape}"
+                msg = (
+                    f"Memory shape {memory.shape[1:]} is incompatible with "
+                    f"state shape {self.shape}"
+                )
                 raise ValueError(msg)
             return False
         return True
@@ -112,7 +118,8 @@ class State(torch.nn.Module):
     @abstractmethod
     def reset(self, index: Tensor):
         """
-        Reset the state to its initial value. Essentially sets the buffers to their initial value.
+        Reset the state to its initial value. Essentially sets the buffers
+        to their initial value.
         """
 
         raise NotImplementedError
@@ -128,7 +135,7 @@ class State(torch.nn.Module):
         """
         raise NotImplementedError
 
-    def evolve(self, index: Tensor, delta: Tensor):
+    def evolve(self, index: Tensor, delta: Tensor):  # noqa: ARG002
         """
         Evolve the state by the given delta. This is a no-op by default.
 

@@ -5,9 +5,9 @@ where the minimum cost must be computed over a cost-matrix.
 
 from __future__ import annotations
 
-from ._auction import *
-from ._base import *
-from ._greedy import *
-from ._hungarian import *
-from ._jonker import *
-from ._utils import *
+from ._auction import *  # noqa: F403
+from ._base import *  # noqa: F403
+from ._greedy import *  # noqa: F403
+from ._hungarian import *  # noqa: F403
+from ._jonker import *  # noqa: F403
+from ._utils import *  # noqa: F403

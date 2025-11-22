@@ -46,7 +46,8 @@ class Stage(torch.nn.Module):
 
     def match(self, cs: TensorDictBase, ds: TensorDictBase) -> None:
         """
-        Match candidates to detections. Propagates data and IDs from detections to candidates.
+        Match candidates to detections. Propagates data and IDs from
+        detections to candidates.
 
         Parameters
         ----------

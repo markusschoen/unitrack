@@ -35,9 +35,9 @@ class SimpleTracker(nn.Module):
     A wrapper around tracker and memory that uses only one memory for all tracking
     bookkeeping.
 
-    Practically, this means that it only supports inference settings where each sequence
-    of frames in processed in isolation, e.g. first all frames of sequence 1, then all frames
-    of sequence 2, etc.
+    Practically, this means that it only supports inference settings where
+    each sequence of frames in processed in isolation, e.g. first all
+    frames of sequence 1, then all frames of sequence 2, etc.
 
     This should be preferred over :class:`StatefulTracker` where applicable, because
     this removes the need to manage multiple memory instances of the tracklet state
@@ -76,29 +76,6 @@ class SimpleTracker(nn.Module):
         if self.device is not None:
             self.memory = self.memory.to(self.device)
             self.tracker = self.tracker.to(self.device)
-
-    def read_storage(
-        self, key: int
-    ) -> tuple[
-        dict[str, torch.Tensor], dict[str, torch.Tensor], dict[str, torch.Tensor]
-    ]:
-        if self.memory_storage is None:
-            prefix = "memory"
-            memory = self.memory_delegate.memory
-            params = dict(memory.named_parameters(prefix=prefix))
-            buffers_shared, buffers_unique = _split_persistent_buffers(
-                memory, prefix=prefix
-            )
-            buffers_unique_default = copy.deepcopy(buffers_unique)
-            buffers_unique_map = defaultdict(
-                lambda: copy.deepcopy(buffers_unique_default)
-            )
-
-            self.memory_storage = (params, buffers_shared, buffers_unique_map)
-        else:
-            params, buffers_shared, buffers_unique_map = self.memory_storage
-
-        return params, buffers_shared, buffers_unique_map[key]
 
     @torch.compiler.disable()
     def _reset_on_new(self, key: int) -> bool:
@@ -151,8 +128,9 @@ class SimpleTracker(nn.Module):
 
 class _MemoryReadWriter(nn.Module):
     """
-    Wrapper around a tracklet memory that enables writing and reading in the forward pass.
-    This is necessary because the memory is a stateful module that is not compatible with the functional API.
+    Wrapper around a tracklet memory that enables writing and reading in
+    the forward pass. This is necessary because the memory is a stateful
+    module that is not compatible with the functional API.
     """
 
     def __init__(self, memory: TrackletMemory):
@@ -197,8 +175,8 @@ class StatefulTracker(nn.Module):
     ) -> tuple[dict[str, torch.Tensor], dict[str, torch.Tensor]]:
         """
         Split the buffers of a module into two dictionaries: one for
-        buffers that are shared across sequences (persistent) and one for buffers that are
-        unique to every sequence (non-persistent).
+        buffers that are shared across sequences (persistent) and one for
+        buffers that are unique to every sequence (non-persistent).
         """
 
         shared = {}

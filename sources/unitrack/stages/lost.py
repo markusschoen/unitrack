@@ -12,6 +12,8 @@ from tensordict import TensorDictBase
 from ..consts import KEY_FRAME
 from .base_stage import Stage
 
+type Tuple = tuple
+
 __all__ = ["Lost"]
 
 

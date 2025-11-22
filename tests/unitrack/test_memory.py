@@ -92,7 +92,8 @@ def test_memory_read(memory: ut.TrackletMemory) -> None:
     assert memory.write_count == 5
     assert len(memory) == 5
 
-    # Test that reading at negative frame indices raises an error when `auto_reset` is `False`
+    # Test that reading at negative frame indices raises an error when
+    # `auto_reset` is `False`
     memory.auto_reset = False
 
     assert memory.auto_reset is False
@@ -102,7 +103,8 @@ def test_memory_read(memory: ut.TrackletMemory) -> None:
     assert memory.frame == 10
     assert memory.write_count == 5
 
-    # Test that reading at previous frames does not raise an error and resets the counter when `auto_reset` is `True`
+    # Test that reading at previous frames does not raise an error and
+    # resets the counter when `auto_reset` is `True`
     memory.auto_reset = True
 
     ctx, obs = memory.read(6)
@@ -114,13 +116,16 @@ def test_memory_read(memory: ut.TrackletMemory) -> None:
     assert torch.allclose(ctx[ut.consts.KEY_DELTA], 7 * unit_delta)
 
 
-def test_memory_write(memory: ut.TrackletMemory) -> None:
+def test_memory_write(  # noqa: PLR0915
+    memory: ut.TrackletMemory,
+) -> None:
     def _print_ctx_states(frame_num: int, ctx: TensorDict, states: TensorDict) -> None:
         ctx_pretty = {k: v.tolist() for k, v in ctx.to_dict().items()}
         states_pretty = {k: v.tolist() for k, v in states.to_dict().items()}
 
         print(
-            f"-- Frame {frame_num} -- \n- Context = {ctx_pretty}\n- States   = {states_pretty}"
+            f"-- Frame {frame_num} -- \n- Context = {ctx_pretty}\n- "
+            f"States   = {states_pretty}"
         )
 
     cur_tracklets = 0

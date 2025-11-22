@@ -31,8 +31,9 @@ def greedy_assignment(
     cost_matrix: torch.Tensor,
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     """
-    Performs a greedy assignment algorithm on a cost matrix, assigning pairs of elements (rows and columns) based on
-    the minimum cost, with a threshold as the stopping condition.
+    Performs a greedy assignment algorithm on a cost matrix, assigning pairs
+    of elements (rows and columns) based on the minimum cost, with a
+    threshold as the stopping condition.
 
     Parameters
     ----------

@@ -12,8 +12,6 @@ from tensordict import TensorDictBase
 from ..consts import KEY_FRAME
 from .base_stage import Stage
 
-type Tuple = tuple
-
 __all__ = ["Lost"]
 
 
@@ -52,7 +50,7 @@ class Lost(Stage):
 
     def forward(
         self, ctx: TensorDictBase, cs: TensorDictBase, ds: TensorDictBase
-    ) -> Tuple[TensorDictBase, TensorDictBase]:
+    ) -> tuple[TensorDictBase, TensorDictBase]:
         if len(cs) == 0:
             return cs, ds
 

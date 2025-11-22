@@ -121,6 +121,7 @@ def test_assignment_known(cost_matrix, solution, solver):
     time_list = []
     warmup = 2
     trials = 6
+    matches = torch.empty((0, 2), dtype=torch.long)
     for i in range(warmup + trials):
         solve_time = time.process_time()
         matches, unmatch_col, unmatch_row = solver(cost_matrix)

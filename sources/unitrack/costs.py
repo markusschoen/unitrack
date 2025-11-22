@@ -29,7 +29,7 @@ class Cost(torch.nn.Module):
     tracklets.
     """
 
-    required_fields: torch.jit.Final[list[str]]
+    required_fields: T.Final[list[str]]
 
     def __init__(self, required_fields: T.Iterable[str]):
         super().__init__()
@@ -124,8 +124,8 @@ class GateCost(FieldCost):
     """
 
     @TX.override
-    def compute(self, cs_cats: torch.Tensor, ds_cats: torch.Tensor) -> torch.Tensor:
-        gate_matrix = ds_cats[None, :] - cs_cats[:, None]
+    def compute(self, cs: torch.Tensor, ds: torch.Tensor) -> torch.Tensor:
+        gate_matrix = ds[None, :] - cs[:, None]
 
         return torch.where(gate_matrix == 0, 0.0, torch.inf)
 
@@ -159,7 +159,7 @@ class MaskIoU(FieldCost):
     Computes IoU cost matrix between two sets of bitmasks.
     """
 
-    eps: torch.jit.Final[float]
+    eps: T.Final[float]
 
     def __init__(self, *args, eps: float = DEFAULT_EPS, **kwargs):
         super().__init__(*args, **kwargs)
@@ -279,7 +279,7 @@ class Weighted(Cost):
         self.cost = cost
         self.register_buffer(
             "weight",
-            torch.as_tensor(weight, dtype=torch.float32, requires_grad=False),
+            torch.as_tensor(weight, dtype=torch.float32),
             persistent=True,
         )
 
@@ -417,8 +417,8 @@ class RadialBasis(FieldCost):
     """
 
     @TX.override
-    def compute(self, x: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
-        return radial_basis_distance(x, y)
+    def compute(self, cs: torch.Tensor, ds: torch.Tensor) -> torch.Tensor:
+        return radial_basis_distance(cs, ds)
 
 
 def radial_basis_distance(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:

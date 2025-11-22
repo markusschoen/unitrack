@@ -257,7 +257,8 @@ class TrackletMemory(nn.Module):
         # Iterate over the states and update them with the values of the evolved
         # observations.
         # This updates the existing tracklets.
-        for id, state in self.states.items():
+        for id, state_module in self.states.items():
+            state = T.cast(State, state_module)
             if id == KEY_FRAME:
                 # Update the frame to the current frame for all observations that
                 # are active, otherwise keep the previous frame.
@@ -297,7 +298,8 @@ class TrackletMemory(nn.Module):
 
         # Iterate over the states and extend them with the new detections.
         # This creates new tracklets.
-        for id, state in self.states.items():
+        for id, state_module in self.states.items():
+            state = T.cast(State, state_module)
             if id == KEY_ACTIVE:
                 ext = torch.ones(
                     size,
@@ -383,7 +385,10 @@ class TrackletMemory(nn.Module):
 
         obs_index = self.index_range[self.index_mask]
         obs = TensorDict(
-            {id: state.evolve(obs_index, delta) for id, state in self.states.items()},
+            {
+                id: T.cast(State, state).evolve(obs_index, delta)
+                for id, state in self.states.items()
+            },
             batch_size=obs_index.shape[0],
             device=self.frame.device,
         )

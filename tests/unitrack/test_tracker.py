@@ -59,7 +59,7 @@ def test_tracker():
 
     for frame, det_dict in enumerate(frames):
         det_amt = 1 + frame * 2
-        det = TensorDict.from_dict(det_dict, batch_size=[det_amt], device=device)
+        det = TensorDict.from_dict(det_dict, batch_size=[det_amt], device=device)  # type: ignore[arg-type]
 
         ctx, obs = mem.read(frame)
         obs, new = trk(ctx, obs, det, det_amt)
@@ -108,7 +108,7 @@ def test_readme_basic_example():
 
     for frame, detections in enumerate(frames):
         det_amt = 1 + frame * 2
-        det = TensorDict.from_dict(detections, batch_size=[det_amt], device="cpu")
+        det = TensorDict.from_dict(detections, batch_size=[det_amt], device="cpu")  # type: ignore[arg-type]
 
         ctx, obs = memory.read(frame)
         obs, new = tracker(ctx, obs, det, det_amt)
@@ -185,7 +185,7 @@ def test_readme_advanced_example():
     track_history = []
     for frame, detections in enumerate(frames):
         det_amt = len(detections["position"])
-        det = TensorDict.from_dict(detections, batch_size=[det_amt], device="cpu")
+        det = TensorDict.from_dict(detections, batch_size=[det_amt], device="cpu")  # type: ignore[arg-type]
 
         ctx, obs = memory.read(frame)
         obs, new = tracker(ctx, obs, det, det_amt)

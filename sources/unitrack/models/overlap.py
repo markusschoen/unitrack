@@ -55,7 +55,11 @@ def build_overlap_tracker(  # noqa: PLR0913
         fields=[ut.SelectField(key_score, key_class, key_bbox)],
         stages=[
             ut.stages.Gate(
-                gate=MinScoreGate(min_score=min_score),
+                gate=MinScoreGate(
+                    key_class=key_class,
+                    key_score=key_score,
+                    min_score=min_score,
+                ),
                 then=[
                     ut.stages.Association(
                         cost=cost,

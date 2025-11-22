@@ -94,8 +94,6 @@ def test_memory_read(memory: ut.TrackletMemory) -> None:
 
     # Test that reading at negative frame indices raises an error when
     # `auto_reset` is `False`
-    memory.auto_reset = False
-
     assert memory.auto_reset is False
     with pytest.raises(IndexError, match="less than or equal to saved frame"):
         memory.read(9)
@@ -105,12 +103,23 @@ def test_memory_read(memory: ut.TrackletMemory) -> None:
 
     # Test that reading at previous frames does not raise an error and
     # resets the counter when `auto_reset` is `True`
-    memory.auto_reset = True
+    # Create a new memory instance with auto_reset=True
+    memory_auto = ut.TrackletMemory(
+        states={
+            KEY_STATE_FLOAT: ut.states.Value(torch.float32),
+            KEY_STATE_BOOL: ut.states.Value(torch.bool),
+            KEY_STATE_INT: ut.states.Value(torch.int32),
+        },
+        auto_reset=True,
+        max_lost=3,
+    )
+    memory_auto.frame.fill_(10)
+    memory_auto.write_count.fill_(5)
 
-    ctx, obs = memory.read(6)
+    ctx, obs = memory_auto.read(6)
 
-    assert memory.frame == -1, "auto reset was triggered"
-    assert len(memory) == 0
+    assert memory_auto.frame == -1, "auto reset was triggered"
+    assert len(memory_auto) == 0
 
     assert ctx[ut.consts.KEY_FRAME].item() == 6
     assert torch.allclose(ctx[ut.consts.KEY_DELTA], 7 * unit_delta)
@@ -143,7 +152,8 @@ def test_memory_write(  # noqa: PLR0915
     _print_ctx_states(cur_frame, ctx, obs)
     assert obs.batch_size[0] == cur_tracklets
 
-    ctx[ut.consts.KEY_FRAME].fill_(cur_frame)
+    frame_tensor = torch.tensor(cur_frame, dtype=ctx[ut.consts.KEY_FRAME].dtype)
+    ctx.set_(ut.consts.KEY_FRAME, frame_tensor)
     new = TensorDict(
         {
             KEY_STATE_FLOAT: torch.tensor([4.0, 5.0, 6.0]),
@@ -177,7 +187,8 @@ def test_memory_write(  # noqa: PLR0915
     _print_ctx_states(cur_frame, ctx, obs)
     assert obs.batch_size[0] == cur_tracklets
 
-    ctx[ut.consts.KEY_FRAME].fill_(cur_frame)
+    frame_tensor = torch.tensor(cur_frame, dtype=ctx[ut.consts.KEY_FRAME].dtype)
+    ctx.set_(ut.consts.KEY_FRAME, frame_tensor)
     new = TensorDict(
         {
             KEY_STATE_FLOAT: torch.tensor([1e-6, 1e-9]),
@@ -233,7 +244,8 @@ def test_memory_write(  # noqa: PLR0915
 
     cur_frame = 8
     cur_writes += 1
-    ctx[ut.consts.KEY_FRAME].fill_(cur_frame)
+    frame_tensor = torch.tensor(cur_frame, dtype=ctx[ut.consts.KEY_FRAME].dtype)
+    ctx.set_(ut.consts.KEY_FRAME, frame_tensor)
     obs[ut.consts.KEY_INDEX] = torch.tensor([4, 2, -1, 3, 0], dtype=torch.long)
 
     new = TensorDict(

@@ -83,26 +83,30 @@ class Value(State):
         }
 
     @T.override
-    def update(self, index: Tensor, memory: Tensor) -> None:
-        assert index.shape[0] == memory.shape[0], (
+    def update(self, index: Tensor, update: Tensor | dict[str, Tensor]) -> None:
+        if isinstance(update, dict):
+            update = update["memory"]
+        assert index.shape[0] == update.shape[0], (
             index.shape,
-            memory.shape,
+            update.shape,
         )
         if self.memory.is_floating_point():
-            memory = memory.type_as(self.memory)
-        self._check_compatible(memory)
-        self.memory[index] = memory
+            update = update.type_as(self.memory)
+        self._check_compatible(update)
+        self.memory[index] = update
 
     @T.override
-    def extend(self, index: Tensor, memory: Tensor) -> None:
-        assert index.shape[0] == memory.shape[0], (
+    def extend(self, index: Tensor, extend: Tensor | dict[str, Tensor]) -> None:
+        if isinstance(extend, dict):
+            extend = extend["memory"]
+        assert index.shape[0] == extend.shape[0], (
             index.shape,
-            memory.shape,
+            extend.shape,
         )
         if self.memory.is_floating_point():
-            memory = memory.type_as(self.memory)
-        self._check_compatible(memory)
-        self.memory[index] = memory
+            extend = extend.type_as(self.memory)
+        self._check_compatible(extend)
+        self.memory[index] = extend
 
     @T.override
     def observe(self, index: Tensor) -> Tensor:

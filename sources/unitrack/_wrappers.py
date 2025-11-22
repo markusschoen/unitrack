@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, override
 import torch
 from tensordict import TensorDict, TensorDictBase
 from torch import Tensor, nn
+from torch._functorch.functional_call import functional_call
 
 if TYPE_CHECKING:
     from . import MultiStageTracker, TrackletMemory
@@ -16,7 +17,7 @@ __all__ = ["SimpleTracker", "StatefulTracker"]
 
 
 def _maybe_read_item(t: type, *args):
-    return (t(arg.item()) if isinstance(arg, Tensor) else arg for arg in args)
+    return tuple(t(arg.item()) if isinstance(arg, Tensor) else arg for arg in args)
 
 
 def _assert_result_count(ids: Tensor, expected: int):
@@ -76,8 +77,9 @@ class SimpleTracker(nn.Module):
         if self.device is not None:
             self.memory = self.memory.to(self.device)
             self.tracker = self.tracker.to(self.device)
+        
+        return self
 
-    @torch.compiler.disable()
     def _reset_on_new(self, key: int) -> bool:
         if self.last_key != key:
             self.memory.reset()
@@ -108,10 +110,12 @@ class SimpleTracker(nn.Module):
             Assigned instance IDs
         """
 
-        key, frame = _maybe_read_item(int, key, frame)
-        self._reset_on_new(key)
+        result = _maybe_read_item(int, key, frame)
+        key_int: int = result[0]  # type: ignore[assignment]
+        frame_int: int = result[1]  # type: ignore[assignment]
+        self._reset_on_new(key_int)
 
-        state_ctx, state_obs = self.memory.read(frame)
+        state_ctx, state_obs = self.memory.read(frame_int)
         state_obs, new = self.tracker(state_ctx, state_obs, x, n)
 
         ids = self.memory.write(state_ctx, state_obs, new)
@@ -144,10 +148,11 @@ class _MemoryReadWriter(nn.Module):
         transaction: int | tuple[TensorDictBase, TensorDictBase, TensorDictBase],
     ):
         if write:
+            assert isinstance(transaction, tuple), "Expected tuple for write operation"
             ctx, obs, new = transaction
             return self.memory.write(ctx, obs, new)
-        (frame,) = transaction
-        return self.memory.read(frame)
+        assert isinstance(transaction, int), "Expected int for read operation"
+        return self.memory.read(transaction)
 
 
 class StatefulTracker(nn.Module):
@@ -165,7 +170,11 @@ class StatefulTracker(nn.Module):
         self.tracker = tracker
         self.memory_delegate = _MemoryReadWriter(memory)
         self.memory_storage: (
-            tuple[dict[str, torch.nn.Parameter], dict[str, Tensor], dict[str, Tensor]]
+            tuple[
+                dict[str, torch.nn.Parameter],
+                dict[str, Tensor],
+                dict[int, dict[str, Tensor]],
+            ]
             | None
         ) = None
 
@@ -248,11 +257,11 @@ class StatefulTracker(nn.Module):
         pbd: dict[str, torch.Tensor] = {**params, **buffers_shared, **buffers_unique}
 
         # Run the tracker using the functional API
-        state_ctx, state_obs = torch.func.functional_call(
+        state_ctx, state_obs = functional_call(
             self.memory_delegate, pbd, (False, (frame,)), strict=True
         )
         state_obs, new = self.tracker(state_ctx, state_obs, x, n)
-        ids: torch.Tensor = torch.func.functional_call(
+        ids: torch.Tensor = functional_call(
             self.memory_delegate, pbd, (True, (state_ctx, state_obs, new)), strict=True
         )
 

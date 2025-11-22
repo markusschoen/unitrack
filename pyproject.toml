@@ -27,7 +27,7 @@ unitrack = "unitrack.configs"
 
 [tool.setuptools.packages.find]
 where = ["sources"]
-include = ["unitrack"]
+include = ["unitrack*"]
 namespaces = true
 
 [project.optional-dependencies]

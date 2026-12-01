@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "unitrack"
 description = "Toolkit for object tracking in computer vision applications."
 readme = "README.md"
-requires-python = "==3.12.*"
+requires-python = ">=3.10"
 keywords = ["ai", "computer vision", "deep learning"]
 authors = [{ name = "Kurt Stolle", email = "k.h.w.stolle@gmail.com" }]
 classifiers = [
@@ -15,7 +15,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: Implementation :: CPython",
 ]
-dependencies = ["laco", "torch", "torchvision", "scipy", "numpy", "tensordict", "lap"]
+dependencies = ["torch", "torchvision", "scipy", "numpy", "tensordict", "lap", "typing_extensions"]
 
 dynamic = ["version"]
 

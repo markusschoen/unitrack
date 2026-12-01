@@ -287,16 +287,16 @@ class Weighted(Cost):
         return self.weight * self.cost(cs, ds).type_as(self.weight)
 
 
-class Reduction(E.StrEnum):
+class Reduction(str, E.Enum):
     """
     Reduction method for :class:`.Reduce` cost module.
     """
 
-    SUM = E.auto()
-    MEAN = E.auto()
-    MIN = E.auto()
-    MAX = E.auto()
-    PRODUCT = E.auto()
+    SUM = "sum"
+    MEAN = "mean"
+    MIN = "min"
+    MAX = "max"
+    PRODUCT = "product"
 
 
 class Reduce(Cost):

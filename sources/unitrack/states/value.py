@@ -3,16 +3,17 @@ Implements memory that stores a Tensor value.
 """
 
 import typing as T
+import typing_extensions as TX
 
 import torch
 
 from .base_state import DEFAULT_STATE_SLOTS, State
 
-type DType = torch.dtype
-type Size = torch.Size
-type Tensor = torch.Tensor
+DType = torch.dtype
+Size = torch.Size
+Tensor = torch.Tensor
 
-type DTypeSpec = DType | str
+DTypeSpec = DType | str
 
 
 def _cast_dtype(dtype: DTypeSpec) -> torch.dtype:
@@ -48,12 +49,12 @@ class Value(State):
         self.register_buffer("memory", alloc, persistent=False)
 
     @property
-    @T.override
+    @TX.override
     def slots(self) -> int:
         return self.memory.shape[0]
 
     @slots.setter
-    @T.override
+    @TX.override
     def slots(self, slots: int) -> None:
         cur_slots = self.slots
         self.memory.resize_((slots, *self.memory.shape[1:]))
@@ -61,28 +62,28 @@ class Value(State):
             self.memory[cur_slots:].zero_()
 
     @property
-    @T.override
+    @TX.override
     def dtype(self) -> torch.dtype:
         return self.memory.dtype
 
     @property
-    @T.override
+    @TX.override
     def shape(self) -> Size:
         return self.memory.shape[1:]
 
-    @T.override
+    @TX.override
     def __repr__(self) -> str:
         return (
             f"{self.__class__.__name__}({self.memory.dtype}, shape={self.memory.shape})"
         )
 
-    @T.override
+    @TX.override
     def read(self, index: Tensor) -> dict[str, Tensor]:
         return {
             "memory": self.memory[index, ...],
         }
 
-    @T.override
+    @TX.override
     def update(self, index: Tensor, update: Tensor | dict[str, Tensor]) -> None:
         if isinstance(update, dict):
             update = update["memory"]
@@ -95,7 +96,7 @@ class Value(State):
         self._check_compatible(update)
         self.memory[index] = update
 
-    @T.override
+    @TX.override
     def extend(self, index: Tensor, extend: Tensor | dict[str, Tensor]) -> None:
         if isinstance(extend, dict):
             extend = extend["memory"]
@@ -108,12 +109,12 @@ class Value(State):
         self._check_compatible(extend)
         self.memory[index] = extend
 
-    @T.override
+    @TX.override
     def observe(self, index: Tensor) -> Tensor:
         mem = self.memory[index, ...]
         assert mem.shape[1:] == self.shape, "Memory shape mismatch!"
         return mem
 
-    @T.override
+    @TX.override
     def reset(self, index: Tensor) -> None:
         self.memory[index].zero_()

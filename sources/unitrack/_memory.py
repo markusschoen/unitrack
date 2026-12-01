@@ -10,6 +10,7 @@ tracklets at different frames.
 """
 
 import typing as T
+import typing_extensions as TX
 
 import torch
 from tensordict import TensorDict, TensorDictBase
@@ -425,7 +426,7 @@ class TrackletMemory(nn.Module):
         for state in self.states.values():
             state.reset(self.index_range)  # type: ignore[arg-type]
 
-    @T.override
+    @TX.override
     def forward(
         self, ctx: TensorDictBase, obs: TensorDictBase, new: TensorDictBase
     ) -> Tensor:

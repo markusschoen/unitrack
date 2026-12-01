@@ -12,7 +12,7 @@ __all__ = ["State", "StateValue", "DEFAULT_STATE_SLOTS"]
 DEFAULT_STATE_SLOTS: T.Final[int] = int(1024 * 4)
 
 
-type StateValue = Tensor | dict[str, Tensor]
+StateValue = Tensor | dict[str, Tensor]
 
 
 class State(torch.nn.Module):

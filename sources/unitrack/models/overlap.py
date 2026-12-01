@@ -3,11 +3,10 @@ Implements an object tracker that uses the overlap between consecutive frames' o
 bounding boxes to determine the association between them.
 """
 
-import typing
-
 import torch
 import unitrack as ut
 from torch import nn
+from typing_extensions import override
 
 
 class MinScoreGate(nn.Module):
@@ -27,7 +26,7 @@ class MinScoreGate(nn.Module):
         self.min_score = min_score
         self.key_score = key_score
 
-    @typing.override
+    @override
     def forward(self, _, cs, ds) -> tuple[torch.Tensor, torch.Tensor]:
         cs_mask = torch.full(
             cs.batch_size[:1], True, dtype=torch.bool, device=cs.device
